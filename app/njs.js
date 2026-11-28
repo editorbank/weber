@@ -36,8 +36,8 @@ function get_credentials(r) {
     return { user: decoded.slice(0, idx), pass: decoded.slice(idx + 1) };
 }
 
-const ADMIN_USER = process.env.AUTH_ADMIN_USER || "";
-const ADMIN_PASS = process.env.AUTH_ADMIN_PASS || "";
+const ADMIN_USER = process.env.AUTH_SINGLE_USER || "";
+const ADMIN_PASS = process.env.AUTH_SINGLE_PASS || "";
 
 function admin_only(r) {
     const creds = get_credentials(r);

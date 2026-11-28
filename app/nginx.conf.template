@@ -1,6 +1,6 @@
 env CYCLE_PHASE_SECONDS;
-env AUTH_ADMIN_USER;
-env AUTH_ADMIN_PASS;
+env AUTH_SINGLE_USER;
+env AUTH_SINGLE_PASS;
 
 load_module modules/ngx_http_js_module.so;
 
@@ -109,6 +109,7 @@ http {
         }
 
         location / {
+            
             # Сохраняем uri method и куку SESSION в nginx-переменных origin_
             set $origin_uri $uri;
             set $origin_method $request_method;

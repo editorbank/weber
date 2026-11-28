@@ -5,7 +5,7 @@ docker rm -f weber-test
 
 #AUTH_URL="http://host.docker.internal:8888/dbt_docs/"  # на локал хост машины на которой запущен докер образ
 #AUTH_URL="http://localhost:81/status" # на этот же сервис страница статуса Nginx
-AUTH_URL="http://admin-only" # на заглушку только для пользователя c логином и паролем из переменных AUTH_ADMIN_USER и AUTH_ADMIN_PASS
+AUTH_URL="http://admin-only" # на заглушку только для пользователя c логином и паролем из переменных AUTH_SINGLE_USER и AUTH_SINGLE_PASS
 #AUTH_URL="http://fake-authorized" # на тестовую заглушку которая всегда отвечает со статусом 200
 #AUTH_URL="http://fake-unauthorized" # на тестовую заглушку которая всегда отвечает со статусом 401
 #AUTH_URL="http://fake-cycles" # на тестовую заглушку которая меняет статус 200/401 с длительностью фазы в переменной CYCLE_PHASE_SECONDS
@@ -14,8 +14,8 @@ AUTH_URL="http://admin-only" # на заглушку только для пол�
 docker run -d \
   --add-host=host.docker.internal:host-gateway \
   -e AUTH_URL="$AUTH_URL" \
-  -e AUTH_ADMIN_USER="admin" \
-  -e AUTH_ADMIN_PASS="admin" \
+  -e AUTH_SINGLE_USER="admin" \
+  -e AUTH_SINGLE_PASS="admin" \
   -e CYCLE_PHASE_SECONDS=30 \
   -e TZ="Europe/Moscow" \
   -e NGINX_ACCESS_LOG="/dev/stdout compact" \
@@ -32,5 +32,5 @@ docker run -d \
   -p 8080:81 \
   -u 11111 \
   --name weber-test \
-  -e DEBUG="1" \
+  -e NGINX_RUN_DEBUG="1" \
   $BUILD_IMAGE

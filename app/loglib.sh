@@ -4,6 +4,6 @@ log_info() {
 }
 
 log_error() {
-  echo "$(date -Iseconds) Error: $1" 1>&2
+  echo "$(date -Iseconds) [ERROR] $1" 1>&2
   exit 1
 }
