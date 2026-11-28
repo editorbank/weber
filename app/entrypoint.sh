@@ -12,7 +12,15 @@ export SERVICE_PATH="${SERVICE_PATH:-}"
 export SERVICE_PORT="${SERVICE_PORT:-8080}"
 export NGINX_ERROR_LOG="${NGINX_ERROR_LOG:-/dev/stdout warn}"
 export NGINX_ACCESS_LOG="${NGINX_ACCESS_LOG:-off}"
-export NGINX_AUTH_REQUEST_URL="${NGINX_AUTH_REQUEST_URL:-http://127.0.0.1:$SERVICE_PORT/}"
+
+export AUTH_URL="${AUTH_URL:-http://fake-authorized}"
+export AUTH_ADMIN_USER="${AUTH_ADMIN_USER:-}"
+export AUTH_ADMIN_PASS="${AUTH_ADMIN_PASS:-}"
+export AUTH_HEADER_URI='iv-uri'
+export AUTH_HEADER_METHOD='iv-method'
+export AUTH_HEADER_SESSION='iv-session'
+export CYCLE_PHASE_SECONDS="${CYCLE_PHASE_SECONDS:-30}"
+
 
 case "$UPDATE_INTERVAL_MINUTES" in
     ''|*[!0-9]*) log_error "UPDATE_INTERVAL_MINUTES must be a positive integer" ;;
@@ -44,14 +52,14 @@ mkdir -p /tmp/nginx/client_body \
          /tmp/nginx/fastcgi \
          /tmp/nginx/uwsgi \
          /tmp/nginx/scgi
-envsubst '$SERVICE_PATH $SERVICE_PORT $NGINX_ERROR_LOG $NGINX_ACCESS_LOG' < "/app/nginx.conf.template" > "/tmp/nginx/nginx.conf" 
+envsubst '$SERVICE_PATH $SERVICE_PORT $NGINX_ERROR_LOG $NGINX_ACCESS_LOG $AUTH_URL' < "/app/nginx.conf.template" > "/tmp/nginx/nginx.conf" 
 
 if [ -n "$DEBUG" ] ; then
     log_info "Debug: Parts from nginx.conf: "
-    cat "/tmp/nginx/nginx.conf" | grep -E 'listen|location|_log'
+    cat "/tmp/nginx/nginx.conf" | grep -E '#envsubst'
     log_info "Debug: Environments:"
     env|sort
 fi
 
 log_info "Run nginx ..."
-exec nginx -g 'daemon off;' -c "/tmp/nginx/nginx.conf" "$@"
+exec nginx -g 'daemon off;' -c "/tmp/nginx/nginx.conf" -e "/tmp/nginx/error.log" "$@"

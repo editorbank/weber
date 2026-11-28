@@ -1,0 +1,15 @@
+# По умолчанию: Git сам определяет, текстовый ли файл
+* text=auto
+
+# Скрипты всегда с LF, даже на Windows
+*.sh text eol=lf
+*.py text eol=lf
+
+# Пакетные файлы Windows — CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Бинарные файлы
+*.png binary
+*.jpg binary
+*.pdf binary
