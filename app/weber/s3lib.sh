@@ -5,7 +5,6 @@ S3_PROTOCOL="${S3_PROTOCOL:-https}"
 S3_HOST="${S3_HOST:-}"
 S3_PORT="${S3_PORT:-443}"
 S3_BUCKET="${S3_BUCKET:-}"
-S3_FILE="${S3_FILE:-}"
 
 S3_ACCESS_KEY="${S3_ACCESS_KEY:-}"
 S3_SECRET_KEY="${S3_SECRET_KEY:-}"
@@ -16,8 +15,6 @@ S3_MAX_TIME="${S3_MAX_TIME:-300}"
 S3_CONTENT_TYPE=${S3_CONTENT_TYPE:-"application/octet-stream"}
 
 [ -n "${S3_HOST}" ] || log_error "Undefined environment variable S3_HOST!"
-[ -n "${S3_FILE}" ] || log_error "Undefined environment variable S3_FILE!"
-
 
 s3_req() {
   resource="/${1:-}"

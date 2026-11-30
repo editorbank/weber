@@ -19,11 +19,10 @@ RUN apt-get update \
 
 #------application-----#
 
-ENV SERVICE_PORT="${SERVICE_PORT}" \
-    UPDATE_INTERVAL_MINUTES=60
+ENV SERVICE_PORT="${SERVICE_PORT}"
 
 COPY . /
-RUN chmod 0755 /app/*.sh
+RUN chmod 0755 /app/weber/*.sh
 
 EXPOSE ${SERVICE_PORT}
-ENTRYPOINT ["sh", "/app/entrypoint.sh"]
+ENTRYPOINT ["sh", "/app/weber/entrypoint.sh"]

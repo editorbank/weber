@@ -1,4 +1,3 @@
-app/*.bak
-*.tmp
-Dockerfile
-./*.sh
+*
+!app
+app/**/*.bak

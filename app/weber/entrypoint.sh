@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu -o pipefail
+APP_DIR="$(dirname $0)" ; source $APP_DIR/loglib.sh
+
+log_info "$0 Start ..."
+
+S3_WWW_UPDATE_SCRIPT="${S3_WWW_UPDATE_SCRIPT:-"s3www.sh"}"
+S3_WWW_UPDATE_INTERVAL_MINUTES="${S3_WWW_UPDATE_INTERVAL_MINUTES:-}"
+[ -z S3_WWW_UPDATE_INTERVAL_MINUTES ] || \
+  $APP_DIR/interval_run.sh "$S3_WWW_UPDATE_INTERVAL_MINUTES" "$APP_DIR/$S3_WWW_UPDATE_SCRIPT"
+
+S3_HTPASSWD="${S3_HTPASSWD:-htpasswd.txt}"
+S3_HTPASSWD_INTERVAL_MINUTES="${S3_HTPASSWD_INTERVAL_MINUTES:-}"
+[ -z S3_HTPASSWD_INTERVAL_MINUTES ] || \
+  $APP_DIR/interval_run.sh "$S3_HTPASSWD_INTERVAL_MINUTES" "$APP_DIR/s3htpasswd.sh"
+
+exec $APP_DIR/nginx_run.sh
