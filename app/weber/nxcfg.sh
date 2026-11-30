@@ -4,7 +4,7 @@ APP_DIR="$(dirname $0)" ; source $APP_DIR/loglib.sh
 
 NGINX_RUN_DEBUG="${NGINX_RUN_DEBUG:-}"
 
-features_args=(nginx "$@")
+features_args=(nginx $*)
 features=()
 for feature in "${features_args[@]}" ; do
   if [ "$(dirname "$feature")/$(basename "$feature")" != "$feature" ] ; then
@@ -28,8 +28,8 @@ for section in "${sections[@]}" ; do
   #echo "#${section} ..."
   for feature in "${features[@]}" ; do
     feature_section_file="${feature}/${section}.conf"
-      [ -z "$NGINX_RUN_DEBUG" ] || echo "                             #--- from $feature_section_file: ---#"
     if [ -f "$feature_section_file" ] ; then
+      [ -z "$NGINX_RUN_DEBUG" ] || echo "                             #--- from $feature_section_file: ---#"
       cat "$feature_section_file"
       #echo "#${feature}_${section} end"
     fi
@@ -41,8 +41,8 @@ for ((i=${#sections[@]}-1; i>=0; i--)); do
   for ((j=${#features[@]}-1; j>=0; j--)); do
     feature="${features[j]}"
     feature_section_file="${feature}/${section}-e.conf"
-      [ -z "$NGINX_RUN_DEBUG" ] || echo "                             #--- from $feature_section_file: ---#"
     if [ -f "$feature_section_file" ] ; then
+      [ -z "$NGINX_RUN_DEBUG" ] || echo "                             #--- from $feature_section_file: ---#"
       cat "$feature_section_file"
       #echo "#${feature}_${section} end"
     fi

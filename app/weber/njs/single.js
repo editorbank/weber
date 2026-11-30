@@ -1,5 +1,5 @@
-const ADMIN_USER = process.env.AUTH_SINGLE_USER || "";
-const ADMIN_PASS = process.env.AUTH_SINGLE_PASS || "";
+const SINGLE_USER = process.env.AUTH_SINGLE_USER.trim().toLowerCase() || "";
+const SINGLE_PASS = process.env.AUTH_SINGLE_PASS || "";
 
 
 function get_credentials(r) {
@@ -16,17 +16,17 @@ function get_credentials(r) {
     return { user: decoded.slice(0, idx), pass: decoded.slice(idx + 1) };
 }
 
-function admin_only(r) {
+function single_only(r) {
     const creds = get_credentials(r);
     if (!creds) {
         r.headersOut['WWW-Authenticate'] = 'Basic realm="Restricted Area"';
         return r.return(401, 'Unauthorized\n');
     }
     // дальше своя проверка, например против секрета из env:
-    if (creds.user === ADMIN_USER && creds.pass === ADMIN_PASS && ADMIN_PASS && ADMIN_PASS) {
+    if (creds.user.trim().toLowerCase() === SINGLE_USER && creds.pass === SINGLE_PASS && SINGLE_PASS && SINGLE_PASS) {
         return r.return(200, 'OK\n');
     }
     return r.return(401, 'Unauthorized\n');
 }
 
-export default { admin_only, cycle_status, cycle };
+export default { single_only };

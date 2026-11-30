@@ -9,7 +9,6 @@ S3_BUCKET="${S3_BUCKET:-}"
 S3_ACCESS_KEY="${S3_ACCESS_KEY:-}"
 S3_SECRET_KEY="${S3_SECRET_KEY:-}"
 
-S3_UNPACK_TYPE="${S3_UNPACK_TYPE:-auto}"
 S3_CONNECT_TIMEOUT="${S3_CONNECT_TIMEOUT:-30}"
 S3_MAX_TIME="${S3_MAX_TIME:-300}"
 S3_CONTENT_TYPE=${S3_CONTENT_TYPE:-"application/octet-stream"}
@@ -90,6 +89,6 @@ s3exp() {
     elif [ "$s3_unpack_type" = "tar" -o "$s3_unpack_type" = "tgz" -o "$s3_unpack_type" = "tar.gz" ] ; then
         s3untar "$s3_file" "$content_path"
     else
-        log_error "\"$s3_unpack_type\" is an invalid S3_UNPACK_TYPE!"
+        log_error "\"$s3_unpack_type\" is an invalid S3 unpack type!"
     fi
 }

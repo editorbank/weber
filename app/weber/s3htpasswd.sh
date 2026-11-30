@@ -1,11 +1,11 @@
 #!/bin/sh
-set -eu -o pipefail
+set -ueo pipefail
 
 APP_DIR="$(dirname $0)"
 source $APP_DIR/s3lib.sh
 
-S3_HTPASSWD_FILE=${S3_HTPASSWD_FILE:-htpasswd.txt}
-target_link="${AUTH_BASIC_USER_FILE:-/tmp/nginx/.htpasswd}"
+S3_HTPASSWD_FILE="${S3_HTPASSWD_FILE:-"htpasswd.txt"}"
+target_link="${AUTH_BASIC_USER_FILE:-"/tmp/nginx/.htpasswd"}"
 new_file="$target_link-$(date +%Y%m%d%H%M%S)"
 temp_link="$new_file.link.tmp"
 UPDATED=0
@@ -32,5 +32,5 @@ ln -sfnT "$new_file" "$temp_link"
 mv -Tf "$temp_link" "$target_link"
 UPDATED=1
 
-# Удаляем каталоги по маске "$target_link-*" на которые симлинк уже не ссылается
-find "$(dirname "$target_link")" -maxdepth 1 -name "$(basename "$target_link")-*" ! -samefile "$target_link" -exec rm -rf {} +
+# Удаляем объекты по маске "$target_link-*" на которые симлинк уже не ссылается
+find "$(dirname "$target_link")" -maxdepth 1 -name "$(basename "$target_link")-*" ! -path "$(readlink "$target_link")" -exec rm -rf {} +

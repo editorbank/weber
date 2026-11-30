@@ -2,7 +2,7 @@
 set -eu -o pipefail
 APP_DIR="$(dirname $0)" ; source $APP_DIR/loglib.sh
 
-log_info "$0 Start with args $@ ..."
+log_info "$0 Start with args: $* ..."
 
 run_interval="$1"
 script_for_run="$2"

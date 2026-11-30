@@ -19,7 +19,10 @@ RUN apt-get update \
 
 #------application-----#
 
-ENV SERVICE_PORT="${SERVICE_PORT}"
+ARG SERVICE_PORT \
+    WEBER_VERSION="?.?.?"
+ENV SERVICE_PORT="${SERVICE_PORT}" \
+    WEBER_VERSION=${WEBER_VERSION}
 
 COPY . /
 RUN chmod 0755 /app/weber/*.sh
