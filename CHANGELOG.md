@@ -2,7 +2,38 @@
 
 Все значимые изменения проекта. Формат в духе Keep a Changelog, версии следуют `WEBER_VERSION` в `project.properties`.
 
-## [1.1.0] — текущая рабочая копия
+## [1.2.0] — текущая рабочая копия
+
+### Добавлено
+
+- Механизм инициализации фич: `app/weber/features/<фича>/init.sh` задаёт значения по умолчанию, создаёт каталоги и запускает фоновые обновления; `init.sh` подключается до сборки конфига.
+- Эндпоинт `/health` (200 `OK`) и переменная `NGINX_STATUS_ALLOW` для расширения доступа к `/status` (по умолчанию только `127.0.0.1`).
+- njs-скрипт `app/weber/njs/favicon.js`, отдающий `/favicon.ico`; `app/weber/njs/` теперь содержит `single.js`, `cycle.js` и `favicon.js`.
+- Заголовок `Content-Security-Policy` в фиче `www`.
+- Локальный S3-stub `tools/s3stub/` (`run.sh`, `index.html`, `bucket1/` с `dbt_docs.zip` и `htpasswd.txt`) для тестов.
+- Тестовые сценарии `test_www_default.sh`, `test_www_simple.sh`, `test_www_update.sh`, `test_www_with_s3_update.sh`, `test_www_auth_request_fail.sh`, `test_proxy_single.sh`.
+
+### Изменено
+
+- `app/weber/nxcfg.sh` переименован в `app/weber/weber.sh`; добавлены команды `conf_print`, `init_exec` и `init_print`, каталог `app/weber/nxcfg/` переименован в `app/weber/features/`, в каждой фиче появился `init.sh`.
+- Логика `app/weber/nginx_run.sh` перенесена в `app/weber/entrypoint.sh`: инициализация фич, сборка конфига, `envsubst`, отладочный вывод, проверка `nginx -t` и запуск nginx в foreground. При ошибке конфига контейнер остаётся жив час для чтения логов.
+- Фоновые обновления контента и htpasswd перенесены в `init.sh` фич `www` и `basic`; `interval_run.sh` теперь спит перед повтором, так как первый запуск выполняет инициализация.
+- `auth_request` возвращает 401 с заголовком `WWW-Authenticate` через `@auth_required`, маскирует ошибки upstream (401/404/5xx) и использует location `= /auth_request_location`; заготовка `@auth_fail` с 403 заменена на `@return_401` и `@auth_required`.
+- Заглушка `single` работает через внутренний location `/single_location` и `js_content single.single_only` без отдельного сервера `single-only`; `cycle` использует `auth_request /cycle` и `location /cycle`.
+- Конфигурация `proxy_pass` и сопутствующих заголовков перенесена в `features/proxy/location-e.conf`.
+- `s3lib.sh` перенаправляет вывод `curl`/`unzip`/`tar` и пишет в лог назначение объекта.
+- `Dockerfile` копирует контекст в `/` (`COPY . /`), делает исполняемыми `/app/weber/*.sh`; установка `curl`, `unzip` и `ca-certificates` закомментирована — они предполагаются в базовом образе.
+- `.dockerignore` ограничивает контекст каталогом `app`; `.gitignore` игнорирует `*.log`.
+- `build.sh` использует менеджер контейнеров из `project.properties` (`$docker`, по умолчанию `podman`) и дублирует вывод в `build-*.log`.
+- `project.properties`: `WEBER_VERSION` = `1.1.1`, `FROM_IMAGE` = `docker.io/editorbank/nginx-njs:2.1.0`, `BUILD_IMAGE` = `docker.io/editorbank/weber:$WEBER_VERSION`; добавлены `docker`, `test_port` и `test_host`.
+- `README.md` и `CHANGELOG.md` приведены к новой структуре `weber.sh` / `features` и актуальному набору тестов.
+
+### Удалено
+
+- `app/weber/nginx_run.sh`, `app/weber/nxcfg.sh` и каталог `app/weber/nxcfg/` (заменены `entrypoint.sh`, `weber.sh` и `features/`).
+- `test.sh`, `test_clean.sh`, `test_clean_default.sh`, `test_www.sh` (заменены новым набором `test_www_*.sh` и `test_proxy_single.sh`).
+
+## [1.1.0]
 
 ### Добавлено
 
@@ -37,7 +68,7 @@
 - `include mime.types` перенесён из `nxcfg/www/http.conf` в базовую фичу `nginx`; в `index` фичи `www` добавлены `index.htm` и `welcome.html`.
 - `build.sh` передаёт в сборку `FROM_IMAGE`, `SERVICE_PORT` и `WEBER_VERSION` из `project.properties`; переменные `OS_VERSION`, `NGINX_VERSION` и `NJS_VERSION` удалены. `FROM_IMAGE` теперь по умолчанию `nginx-njs:2`.
 - `S3_HTPASSWD_INTERVAL_MINUTES` переименована в `S3_HTPASSWD_UPDATE_INTERVAL_MINUTES`.
-- Внутренний location `auth_request` стал точным (`= /auth_request_internal`) и `internal`, включён `proxy_intercept_errors`; добавлена заготовка `@auth_fail` с ответом 403.
+- Внутренний location `auth_request` стал точным (`= /auth_request_location`) и `internal`, включён `proxy_intercept_errors`; добавлена заготовка `@auth_fail` с ответом 403.
 - Заглушка `single` переименована в `single_only`, логин сравнивается без учёта регистра; из location `/single` убраны неиспользуемые заголовки `iv-*`.
 - `cycle.js` больше не содержит `admin_only`; заглушка `single` вынесена только в `single.js`.
 

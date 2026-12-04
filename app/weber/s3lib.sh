@@ -36,36 +36,41 @@ s3_req() {
 
 s3unzip() {
     destination_directory="${2:-.}"
-    log_info "Get and unzip from S3 \"${S3_PROTOCOL}://${S3_HOST}:${S3_PORT}/${S3_BUCKET}/$1\" ..."
+    title="Get and unzip from S3 \"${S3_PROTOCOL}://${S3_HOST}:${S3_PORT}/${S3_BUCKET}/$1\" to \"$destination_directory\""
+    log_info "$title ..."
     temp_file="$destination_directory/$RANDOM$RANDOM.tmp"
     mkdir -p "$destination_directory" \
-        && s3_req "$1" GET -f -o "$temp_file" \
-        && unzip -q -o "$temp_file" -d "$destination_directory" \
-        && rm -f "$temp_file" \
-        && log_info "OK" || log_error "Get and unzip from S3!"
+        && s3_req "$1" GET -f -o "$temp_file" 2>&1 >/dev/stdout \
+        && unzip -q -o "$temp_file" -d "$destination_directory"  2>&1 >/dev/stdout \
+        && rm -f "$temp_file"  2>&1 >/dev/stdout \
+        && log_info "$title - OK" || log_error "$title - ERROR!"
 }
 
 s3untar() {
     destination_directory="${2:-.}"
-    log_info "Get and untar from S3 \"${S3_PROTOCOL}://${S3_HOST}:${S3_PORT}/${S3_BUCKET}/$1\" ..."
+    title="Get and untar from S3 \"${S3_PROTOCOL}://${S3_HOST}:${S3_PORT}/${S3_BUCKET}/$1\" to \"$destination_directory\""
+    log_info "$title ..."
     mkdir -p "$destination_directory" \
-        && s3_req "$1" GET -f | tar -xz -C "$destination_directory" -f - \
-        && log_info "OK" || log_error "Get and untar from S3!"
+        && s3_req "$1" GET -f 2>&1 >/dev/stdout | tar -xz -C "$destination_directory" -f - 2>&1 >/dev/stdout \
+        && log_info "$title - OK" || log_error "$title - ERROR!"
 }
 
 s3get() {
     local_filename="${2:-$1}"
     destination_directory="$(dirname "$local_filename")"
-    log_info "Get file \"$local_filename\" from S3 \"${S3_PROTOCOL}://${S3_HOST}:${S3_PORT}/${S3_BUCKET}/$1\" ..."
+    title="Get file from S3 \"${S3_PROTOCOL}://${S3_HOST}:${S3_PORT}/${S3_BUCKET}/$1\" to \"$local_filename\""
+    log_info "$title ..."
     mkdir -p "$destination_directory" \
-        && s3_req "$1" GET -f -o "$local_filename" \
-        && log_info "OK" || log_error "Get from S3!"
+        && s3_req "$1" GET -f -o "$local_filename" 2>&1 >/dev/stdout \
+        && log_info "$title - OK" || log_error "$title - ERROR!"
 }
 
 s3put() {
     local_filename="${2:-$1}"
-    log_info "Put file \"$local_filename\" to S3 \"${S3_PROTOCOL}://${S3_HOST}:${S3_PORT}/${S3_BUCKET}/$1\" ..."
-    s3_req "$1" PUT -f --data-binary @"$local_filename" && log_info OK || log_error "Put to S3!"
+    title="Put file to S3 \"${S3_PROTOCOL}://${S3_HOST}:${S3_PORT}/${S3_BUCKET}/$1\" from \"$local_filename\""
+    log_info "$title ..."
+    s3_req "$1" PUT -f --data-binary @"$local_filename" 2>&1 >/dev/stdout \
+        && log_info "$title - OK" || log_error "$title - ERROR!"
 }
 
 s3exp() {

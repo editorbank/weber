@@ -19,11 +19,11 @@ fi
 if [ "$run_interval" -ne 0 ]; then
     (
         while :; do
+            sleep "$((run_interval * 60))"
             log_info "$0 Run ${script_for_run} ..."
             if ! ${script_for_run}; then
                 log_info "$0 ${script_for_run} - failed"
             fi
-            sleep "$((run_interval * 60))"
         done
     ) &
 fi

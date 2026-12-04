@@ -1,0 +1,32 @@
+set -e -x
+cd "$(dirname $0)"; source "project.properties"
+
+$docker rm -f -i weber-test
+
+#  -e WEBER_FEATURES=www \
+
+$docker run -d \
+  -e NGINX_RUN_DEBUG="1" \
+  \
+  -e S3_WWW_UPDATE_INTERVAL_MINUTES=5 \
+  -e S3_WWW_FILE="dbt_docs.zip" \
+  \
+  -e S3_PROTOCOL="http" \
+  -e S3_HOST="$test_host" \
+  -e S3_PORT="8888" \
+  -e S3_BUCKET="bucket1" \
+  -e S3_ACCESS_KEY="S3_ACCESS_KEY" \
+  -e S3_SECRET_KEY="S3_SECRET_KEY" \
+  \
+  -e TZ="Europe/Moscow" \
+  -p $test_port:8080 \
+  -u 0 \
+  --name weber-test \
+  $BUILD_IMAGE
+
+for i in $(seq 10) ; do code=$( curl -s -o /dev/null --max-time 5 -w "%{http_code}" http://localhost:$test_port/health || true ) ; [ "$code" != "200" ] || break; sleep 1; done
+[ "$code" = "200" ] || { echo "Сервер не готов!"; exit 1; }
+
+curl http://localhost:$test_port/
+
+echo OK

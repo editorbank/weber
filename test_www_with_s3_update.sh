@@ -1,16 +1,16 @@
 set -xueo pipefail
 cd "$(dirname $0)"; source "project.properties"
 
-docker rm -f weber-test
+$docker rm -f weber-test || true
 
-docker run -d \
-  --add-host=host.docker.internal:host-gateway \
+$docker run -d \
+  --add-host=host.docker.internal:$test_host \
   -e NGINX_ACCESS_LOG="/dev/stdout" \
   -e NGINX_RUN_DEBUG="1" \
   \
   -e S3_WWW_UPDATE_INTERVAL_MINUTES=5 \
   -e S3_PROTOCOL="http" \
-  -e S3_HOST="host.docker.internal" \
+  -e S3_HOST="$test_host" \
   -e S3_PORT="8888" \
   -e S3_BUCKET="bucket1" \
   -e S3_WWW_FILE="dbt_docs.zip" \
@@ -18,15 +18,16 @@ docker run -d \
   -e S3_SECRET_KEY="S3_SECRET_KEY" \
   \
   -e SERVICE_PATH="/dbt_docs/ift" \
-  -e SERVICE_PORT=81 \
+  -e SERVICE_PORT=8181 \
   -e TZ="Europe/Moscow" \
-  -p 8081:81 \
+  -p $test_port:8181 \
   -u 11111 \
   --name weber-test \
   $BUILD_IMAGE
 
-sleep 2
+for i in $(seq 10) ; do code=$( curl -s -o /dev/null --max-time 5 -w "%{http_code}" http://localhost:$test_port/health || true ) ; [ "$code" != "200" ] || break; sleep 1; done
+[ "$code" = "200" ] || { echo "Сервер не готов!"; exit 1; }
 
-curl -f http://localhost:8081/status
-curl -f http://localhost:8081/dbt_docs/ift/
+curl -f http://localhost:$test_port/health
+curl -f http://localhost:$test_port/dbt_docs/ift/
 echo OK

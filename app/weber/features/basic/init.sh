@@ -1,0 +1,11 @@
+# feature basic
+export AUTH_BASIC_REALM_NAME="${AUTH_BASIC_REALM_NAME:-"Restricted"}"
+export AUTH_BASIC_USER_FILE="${AUTH_BASIC_USER_FILE:-"/tmp/nginx/.htpasswd"}"
+
+S3_HTPASSWD_FILE="${S3_HTPASSWD_FILE:-htpasswd.txt}"
+S3_HTPASSWD_UPDATE_INTERVAL_MINUTES="${S3_HTPASSWD_UPDATE_INTERVAL_MINUTES:-}"
+
+if [ -n "$S3_HTPASSWD_UPDATE_INTERVAL_MINUTES" ] ; then
+  "$APP_DIR/s3htpasswd.sh"
+  $APP_DIR/interval_run.sh "$S3_HTPASSWD_UPDATE_INTERVAL_MINUTES" "$APP_DIR/s3htpasswd.sh"
+fi  
