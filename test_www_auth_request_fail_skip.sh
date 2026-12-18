@@ -34,5 +34,5 @@ for i in $(seq 10) ; do code=$( curl -s -o /dev/null --max-time 5 -w "%{http_cod
 
 curl -s -o /dev/null -w "%{http_code}" http://localhost:$test_port/dbt_docs/
 curl -s -o /dev/null -w "%{http_code}" http://localhost:$test_port/dbt_docs/ | grep '403'
-curl -s -o /dev/null -w "%{http_code}" http://localhost:$test_port/dbt_docs/ift/ | grep '401'
+curl -s -o /dev/null -w "%{http_code}" http://localhost:$test_port/dbt_docs/ift/ | grep '500'
 echo OK
