@@ -66,14 +66,14 @@ function form(r, status, ret) {
         + '<style>body{font-family:sans-serif;max-width:24rem;margin:4rem auto;padding:0 1rem}'
         + 'label{display:block;margin:.8rem 0 .3rem}input{width:100%;box-sizing:border-box;padding:.5rem}'
         + 'button{margin-top:1.2rem;padding:.5rem 1.2rem}</style></head><body>'
-        + '<h1>Sign in</h1>'
+        + '<h1></h1>'
         + '<form method="post" action="' + escape_html(LOGIN_PATH) + '">'
         + '<input type="hidden" name="return" value="' + escape_html(ret) + '">'
-        + '<label for="u">User</label>'
+        + '<label for="u">Логин</label>'
         + '<input id="u" name="' + escape_html(LOGIN_FIELD) + '" autocomplete="username" required>'
-        + '<label for="p">Password</label>'
+        + '<label for="p">Пароль</label>'
         + '<input id="p" type="password" name="' + escape_html(PASSWORD_FIELD) + '" autocomplete="current-password" required>'
-        + '<button type="submit">Login</button></form></body></html>';
+        + '<button type="submit">Вход</button></form></body></html>';
     r.headersOut['Content-Type'] = 'text/html; charset=utf-8';
     r.return(status, html);
 }
