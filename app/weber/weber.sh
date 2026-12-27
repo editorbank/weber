@@ -54,6 +54,14 @@ conf_print() {
   done
 }
 
+weber_feature_enabled() {
+  local name="$1" f
+  for f in "${features[@]}" ; do
+    [ "$(basename "$f")" = "$name" ] && return 0
+  done
+  return 1
+}
+
 init_scan_for() {
   # Вывод обшего скрипта инициализации фич из файлов init.sh
   for feature in "${features[@]}" ; do
