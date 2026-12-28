@@ -3,7 +3,7 @@
 | Поле | Значение |
 | --- | --- |
 | Наименование | weber — образ nginx для публикации статики из S3 с авторизацией запросов |
-| Версия | 1.2.0 (`WEBER_VERSION` в `project.properties`) |
+| Версия | 1.2.0 (`SERVICE_VERSION` в `project.properties`) |
 | Базовый образ | `docker.io/editorbank/nginx-njs:2.1.0` (`FROM_IMAGE`) |
 | Собираемый образ | `docker.io/editorbank/weber:1.2.0` (`BUILD_IMAGE`) |
 | Порт по умолчанию | `8080` (`SERVICE_PORT`) |
@@ -43,9 +43,9 @@
 
 | Компонент | Назначение |
 | --- | --- |
-| `Dockerfile` | Базовый образ, `ARG FROM_IMAGE/SERVICE_PORT/WEBER_VERSION`, `ENV SERVICE_PORT/WEBER_VERSION`, `COPY . /`, `chmod 0755 /app/weber/*.sh`, `EXPOSE ${SERVICE_PORT}`, `ENTRYPOINT ["sh", "/app/weber/entrypoint.sh"]`. |
-| `project.properties` | Параметры сборки (`WEBER_VERSION`, `FROM_IMAGE`, `BUILD_IMAGE`, `SERVICE_PORT`, `docker`) и тестов (`test_port`, `test_host`). В контейнер не копируется. |
-| `build.sh` | Сборка `$BUILD_IMAGE` через `$docker build` с передачей `FROM_IMAGE`, `SERVICE_PORT`, `WEBER_VERSION` и дополнительных аргументов `"$@"`; дублирование вывода в `build-<YYMMDD-HHMMSS>.log`. |
+| `Dockerfile` | Базовый образ, `ARG FROM_IMAGE/SERVICE_PORT/SERVICE_VERSION`, `ENV SERVICE_PORT/SERVICE_VERSION`, `COPY . /`, `chmod 0755 /app/weber/*.sh`, `EXPOSE ${SERVICE_PORT}`, `ENTRYPOINT ["sh", "/app/weber/entrypoint.sh"]`. |
+| `project.properties` | Параметры сборки (`SERVICE_VERSION`, `FROM_IMAGE`, `BUILD_IMAGE`, `SERVICE_PORT`, `docker`) и тестов (`test_port`, `test_host`). В контейнер не копируется. |
+| `build.sh` | Сборка `$BUILD_IMAGE` через `$docker build` с передачей `FROM_IMAGE`, `SERVICE_PORT`, `SERVICE_VERSION` и дополнительных аргументов `"$@"`; дублирование вывода в `build-<YYMMDD-HHMMSS>.log`. |
 | `app/weber/entrypoint.sh` | Точка входа: инициализация фич, формирование `/tmp/nginx/nginx.conf`, отладочный вывод, `nginx -t`, запуск nginx в foreground. |
 | `app/weber/weber.sh` | Сборщик конфига и исполнитель `init.sh` фич; команды `conf_print`, `init_exec`, `init_print`. |
 | `app/weber/interval_run.sh` | Фоновый циклический запуск скрипта обновления с интервалом в минутах. |
@@ -91,7 +91,7 @@ flowchart TD
 | `/tmp/nginx/nginx.conf` | Сгенерированный конфиг nginx. |
 | `/tmp/nginx/nginx.pid` | PID-файл nginx. |
 | `/tmp/nginx/{client_body,proxy,fastcgi,uwsgi,scgi}` | Временные каталоги nginx. |
-| `/tmp/nginx/www/welcome.html` | Стартовая страница `weber/${WEBER_VERSION}`. |
+| `/tmp/nginx/www/welcome.html` | Стартовая страница `weber/${SERVICE_VERSION}`. |
 | `/tmp/www` | Символическая ссылка на текущую версию контента: `/tmp/nginx/www` по умолчанию или `/tmp/www-<TIMECODE>` после обновления из S3. |
 | `/tmp/www-<TIMECODE>` | Версионированная директория контента; внутри по `SERVICE_PATH` размещаются файлы и `last_update.txt`. |
 | `/tmp/nginx/.htpasswd` | Символическая ссылка на текущий `AUTH_BASIC_USER_FILE-<TIMECODE>` (по умолчанию). |
@@ -99,13 +99,13 @@ flowchart TD
 ## 4. Требования к сборке и окружению
 
 1. `project.properties` задаёт:
-   - `WEBER_VERSION="1.2.0"`;
+   - `SERVICE_VERSION="1.2.0"`;
    - `FROM_IMAGE="docker.io/editorbank/nginx-njs:2.1.0"`;
-   - `BUILD_IMAGE="docker.io/editorbank/weber:$WEBER_VERSION"`;
+   - `BUILD_IMAGE="docker.io/editorbank/weber:$SERVICE_VERSION"`;
    - `SERVICE_PORT=8080`;
    - `docker=podman` (менеджер контейнеров; может быть заменён на `docker`);
    - `test_port="8000"`, `test_host="$(hostname -I | grep -oE '192\.168\.[0-9]{1,3}\.[0-9]{1,3}' | head -n 1)"`.
-2. `./build.sh` выполняет `$docker build . -t $BUILD_IMAGE --build-arg FROM_IMAGE=... --build-arg SERVICE_PORT=... --build-arg WEBER_VERSION=... "$@"`, дублируя вывод в `build-<дата>-<время>.log`. Дополнительные `--build-arg` передаются последними и имеют приоритет.
+2. `./build.sh` выполняет `$docker build . -t $BUILD_IMAGE --build-arg FROM_IMAGE=... --build-arg SERVICE_PORT=... --build-arg SERVICE_VERSION=... "$@"`, дублируя вывод в `build-<дата>-<время>.log`. Дополнительные `--build-arg` передаются последними и имеют приоритет.
 3. Базовый образ должен содержать: nginx с `ngx_http_js_module.so`, `envsubst`, `curl`, `unzip`, `tar`, `openssl`, `base64`, `find`, `realpath`, `date`, а также `/bin/sh` с поддержкой bash-расширений (`source`, массивы, `pipefail`, `((...))` в `weber.sh`). Установка `curl`, `unzip`, `ca-certificates` в `Dockerfile` закомментирована и возложена на базовый образ.
 4. Контейнер рассчитан на запуск от непривилегированного пользователя (`-u 11111` в тестах): все записи идут в `/tmp`.
 5. `TZ` задаёт часовой пояс; используется в `date -Iseconds` (логи), `date -R` (подпись S3), `date +%Y%m%d%H%M%S` (версии каталогов/файлов).
@@ -221,9 +221,9 @@ flowchart TD
 
 `init.sh`:
 
-- Экспортирует `SERVICE_PATH` (`/`), `SERVICE_PORT` (`8080`), `NGINX_ERROR_LOG` (`/dev/stdout warn`), `NGINX_ACCESS_LOG` (`off`); `WEBER_VERSION` по умолчанию `?.?.?`.
+- Экспортирует `SERVICE_PATH` (`/`), `SERVICE_PORT` (`8080`), `NGINX_ERROR_LOG` (`/dev/stdout warn`), `NGINX_ACCESS_LOG` (`off`); `SERVICE_VERSION` по умолчанию `?.?.?`.
 - Создаёт `/tmp/nginx/{client_body,proxy,fastcgi,uwsgi,scgi}` и `/tmp/nginx/www`.
-- Генерирует `/tmp/nginx/www/welcome.html` с текстом `weber/${WEBER_VERSION}`.
+- Генерирует `/tmp/nginx/www/welcome.html` с текстом `weber/${SERVICE_VERSION}`.
 - Создаёт `/tmp/www` → `/tmp/nginx/www`.
 
 Конфиг:
@@ -342,7 +342,7 @@ flowchart TD
 | Переменная | По умолчанию | Описание |
 | --- | --- | --- |
 | `WEBER_FEATURES` | `www` | Список фич через пробел; `nginx` добавляется всегда первой. |
-| `WEBER_VERSION` | `?.?.?` | Версия образа из `Dockerfile`, выводится в `welcome.html`. |
+| `SERVICE_VERSION` | `?.?.?` | Версия образа из `Dockerfile`, выводится в `welcome.html`. |
 | `S3_PROTOCOL` | `https` | Протокол S3 (`http`/`https`). |
 | `S3_HOST` | — | Хост S3; обязательна при использовании S3-скриптов. |
 | `S3_PORT` | `443` | Порт S3. |

@@ -34,19 +34,19 @@ Docker-образ для публикации статического конт�
 
 ## Сборка
 
-Параметры сборки и тестов задаются в `project.properties`: `WEBER_VERSION`, `FROM_IMAGE`, `BUILD_IMAGE`, `SERVICE_PORT`, менеджер контейнеров `docker` (`docker` или `podman`, по умолчанию `podman`), а также `test_port` и `test_host` для тестовых скриптов.
+Параметры сборки и тестов задаются в `project.properties`: `SERVICE_VERSION`, `FROM_IMAGE`, `BUILD_IMAGE`, `SERVICE_PORT`, менеджер контейнеров `docker` (`docker` или `podman`, по умолчанию `podman`), а также `test_port` и `test_host` для тестовых скриптов.
 
 ```sh
 ./build.sh
 ```
 
-`build.sh` вызывает `$docker build` (значение `docker` из `project.properties`) с аргументами `FROM_IMAGE`, `SERVICE_PORT` и `WEBER_VERSION`, собирает тег `BUILD_IMAGE` (`docker.io/editorbank/weber:<WEBER_VERSION>`, сейчас `docker.io/editorbank/weber:1.3.0`) и дублирует вывод в `build-<дата>-<время>.log`. Эквивалент:
+`build.sh` вызывает `$docker build` (значение `docker` из `project.properties`) с аргументами `FROM_IMAGE`, `SERVICE_PORT` и `SERVICE_VERSION`, собирает тег `BUILD_IMAGE` (`docker.io/editorbank/weber:<SERVICE_VERSION>`, сейчас `docker.io/editorbank/weber:1.3.0`) и дублирует вывод в `build-<дата>-<время>.log`. Эквивалент:
 
 ```sh
 docker build . -t docker.io/editorbank/weber:1.3.0 \
   --build-arg FROM_IMAGE=docker.io/editorbank/nginx-njs:2.1.0 \
   --build-arg SERVICE_PORT=8080 \
-  --build-arg WEBER_VERSION=1.3.0
+  --build-arg SERVICE_VERSION=1.3.0
 ```
 
 Базовый образ можно переопределить, передав аргумент после значений из `project.properties` (последнее значение имеет приоритет):
@@ -149,7 +149,7 @@ docker run -d --name weber \
 | Переменная | По умолчанию | Описание |
 | --- | --- | --- |
 | `WEBER_FEATURES` | `www` | Список фич nginx через пробел; `nginx` добавляется всегда и идёт первой. Пример: `www basic`. |
-| `WEBER_VERSION` | `?.?.?` | Версия образа, передаётся при сборке из `project.properties`; выводится на стартовой странице `welcome.html`. |
+| `SERVICE_VERSION` | `?.?.?` | Версия образа, передаётся при сборке из `project.properties`; выводится на стартовой странице `welcome.html`. |
 | `S3_PROTOCOL` | `https` | Протокол подключения к S3 (`http` / `https`). |
 | `S3_HOST` | — | Хост S3. Обязательна. |
 | `S3_PORT` | `443` | Порт S3. |
@@ -200,7 +200,7 @@ docker run -d --name weber \
 
 ## Структура
 
-- `project.properties` — версия образа (`WEBER_VERSION`), базовый образ (`FROM_IMAGE`), имя сборки (`BUILD_IMAGE`), порт (`SERVICE_PORT`), менеджер контейнеров (`docker`) и параметры тестов (`test_port`, `test_host`).
+- `project.properties` — версия образа (`SERVICE_VERSION`), базовый образ (`FROM_IMAGE`), имя сборки (`BUILD_IMAGE`), порт (`SERVICE_PORT`), менеджер контейнеров (`docker`) и параметры тестов (`test_port`, `test_host`).
 - `Dockerfile` — образ на базе `nginx-njs`; копирует `app` в `/`, делает скрипты исполняемыми, точка входа `/app/weber/entrypoint.sh`. `curl`, `unzip` и `openssl` предполагаются в базовом образе.
 - `build.sh` — сборка образа `BUILD_IMAGE` через `$docker` с журналом в `build-*.log`.
 - `test_www_default.sh`, `test_www_simple.sh`, `test_www_update.sh`, `test_www_with_s3_update.sh` — примеры раздачи статики/стартовой страницы без авторизации.

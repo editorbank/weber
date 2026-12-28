@@ -1,8 +1,8 @@
-# syntax=docker/dockerfile:1
 
-ARG FROM_IMAGE=nginx-njs:2
+ARG FROM_IMAGE=nginx-njs:?
+ARG SERVICE_NAME="service"
+ARG SERVICE_VERSION="?.?.?"
 ARG SERVICE_PORT=8080
-ARG WEBER_VERSION="?.?.?"
 
 FROM ${FROM_IMAGE}
 
@@ -18,13 +18,14 @@ FROM ${FROM_IMAGE}
 
 #------application-----#
 
+ARG SERVICE_NAME
+ARG SERVICE_VERSION
 ARG SERVICE_PORT
-ARG WEBER_VERSION
 ENV SERVICE_PORT="${SERVICE_PORT}" \
-    WEBER_VERSION=${WEBER_VERSION}
+    SERVICE_VERSION=${SERVICE_VERSION}
 
 COPY . /
-RUN chmod 0755 /app/weber/*.sh
+RUN chmod 0755 /app/${SERVICE_NAME}/*.sh
 
 EXPOSE ${SERVICE_PORT}
-ENTRYPOINT ["sh", "/app/weber/entrypoint.sh"]
+ENTRYPOINT ["sh", "/app/${SERVICE_NAME}/entrypoint.sh"]

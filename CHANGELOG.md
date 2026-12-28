@@ -1,6 +1,6 @@
 # Changelog
 
-Все значимые изменения проекта. Формат в духе Keep a Changelog, версии следуют `WEBER_VERSION` в `project.properties`.
+Все значимые изменения проекта. Формат в духе Keep a Changelog, версии следуют `SERVICE_VERSION` в `project.properties`.
 
 ## [1.3.0] — текущая рабочая копия
 
@@ -17,7 +17,7 @@
 - Фича `auth_request` переработана под прямую интеграцию с SeMa: подзапрос `/sema_verify` пересылает `Cookie` и `${SEMA_API_KEY_NAME}`, `auth_request_set` захватывает `Set-Cookie` (`relay`) и `${SEMA_USER_HEADER}` в `$auth_user`; заголовки `X-Original-*` удалены, `AUTH_REQUEST_URL` заменён на `SEMA_VERIFY_URL`.
 - `AUTH_REQUEST_ERROR_MODE` по умолчанию `redirect` (`@redirect_login` с `302` на `LOGIN_PATH?return=$request_uri`); сохранены режимы `basic`, `mask`, `skip` для кодов `400 403 404 500 502 503 504`.
 - Исправлен вызов несуществующей функции `status(r)` → `cycle_status(r)` в `njs/cycle.js`.
-- `project.properties`: `WEBER_VERSION="1.3.0"`.
+- `project.properties`: `SERVICE_VERSION="1.3.0"`.
 - `README.md` приведён к новой конфигурации SeMa/Author; удалены примеры с версией `1.1.1`.
 
 ### Удалено
@@ -47,7 +47,7 @@
 - `Dockerfile` копирует контекст в `/` (`COPY . /`), делает исполняемыми `/app/weber/*.sh`; установка `curl`, `unzip` и `ca-certificates` закомментирована — они предполагаются в базовом образе.
 - `.dockerignore` ограничивает контекст каталогом `app`; `.gitignore` игнорирует `*.log`.
 - `build.sh` использует менеджер контейнеров из `project.properties` (`$docker`, по умолчанию `podman`) и дублирует вывод в `build-*.log`.
-- `project.properties`: `WEBER_VERSION` = `1.1.1`, `FROM_IMAGE` = `docker.io/editorbank/nginx-njs:2.1.0`, `BUILD_IMAGE` = `docker.io/editorbank/weber:$WEBER_VERSION`; добавлены `docker`, `test_port` и `test_host`.
+- `project.properties`: `SERVICE_VERSION` = `1.1.1`, `FROM_IMAGE` = `docker.io/editorbank/nginx-njs:2.1.0`, `BUILD_IMAGE` = `docker.io/editorbank/weber:$SERVICE_VERSION`; добавлены `docker`, `test_port` и `test_host`.
 - `README.md` и `CHANGELOG.md` приведены к новой структуре `weber.sh` / `features` и актуальному набору тестов.
 
 ### Удалено
@@ -66,13 +66,13 @@
 - Переменная `PROXY_UPSTREAM_URL` и фича `proxy` для проксирования запросов вместо раздачи статики; по умолчанию upstream — собственный `/favicon.ico`.
 - Встроенные njs-скрипты `app/weber/njs/single.js` и `app/weber/njs/cycle.js` вместо единого `app/njs.js`; формат лога `cycle` с состоянием цикла, пользователем и заголовком `Authorization`.
 - Эндпоинты `/status` (`stub_status`) и `/favicon.ico` (204) в базовой фиче `nginx`; значение по умолчанию `WEBER_FEATURES=www` в `nginx_run.sh`.
-- Стартовая страница `/tmp/nginx/www/welcome.html` с версией образа (`WEBER_VERSION`) и символическая ссылка `/tmp/www` на неё; `test_clean_default.sh` с примером запуска без S3.
+- Стартовая страница `/tmp/nginx/www/welcome.html` с версией образа (`SERVICE_VERSION`) и символическая ссылка `/tmp/www` на неё; `test_clean_default.sh` с примером запуска без S3.
 - Набор тестовых сценариев: `test_clean.sh`, `test_www.sh`, `test_www_with_s3_update.sh`, `test_www_basic.sh`, `test_www_single.sh`, `test_www_auth_request.sh`, `test_www_auth_request_fail.sh`, `test_proxy_single.sh`; `tools/htpasswd.html` для генерации хэша пароля в формате htpasswd.
 
 ### Изменено
 
 - Все рабочие скрипты перенесены в `/app/weber`: точка входа Dockerfile и пути внутри скриптов обновлены. `.dockerignore` ограничивает контекст сборки каталогом `app`.
-- Переменная сборки `BASE_IMAGE` переименована в `FROM_IMAGE`; `build.sh` собирает тег `weber:${WEBER_VERSION}`.
+- Переменная сборки `BASE_IMAGE` переименована в `FROM_IMAGE`; `build.sh` собирает тег `weber:${SERVICE_VERSION}`.
 - Скрипт обновления `update.sh` переименован в `s3www.sh`, переменная `UPDATE_VERSION` заменена на `S3_WWW_UPDATE_SCRIPT` (исполняемый скрипт ищется в `/app/weber`).
 - S3-объект задаётся переменной `S3_WWW_FILE` вместо `S3_WWW_ZIP`; интервал обновления — `S3_WWW_UPDATE_INTERVAL_MINUTES` вместо `UPDATE_INTERVAL_MINUTES`, значение по умолчанию из Dockerfile удалено.
 - Логирование и работа с S3 вынесены в `app/weber/loglib.sh` и `app/weber/s3lib.sh`; таймаут подключения к S3 увеличен до 30 секунд.
@@ -88,7 +88,7 @@
 - `SERVICE_PATH` по умолчанию `/` и используется в `location` nginx и как путь внутри каталога новой версии контента.
 - `NGINX_RUN_DEBUG=1` печатает переменные для `envsubst`, собранный конфиг с нумерацией строк и все переменные окружения.
 - `include mime.types` перенесён из `nxcfg/www/http.conf` в базовую фичу `nginx`; в `index` фичи `www` добавлены `index.htm` и `welcome.html`.
-- `build.sh` передаёт в сборку `FROM_IMAGE`, `SERVICE_PORT` и `WEBER_VERSION` из `project.properties`; переменные `OS_VERSION`, `NGINX_VERSION` и `NJS_VERSION` удалены. `FROM_IMAGE` теперь по умолчанию `nginx-njs:2`.
+- `build.sh` передаёт в сборку `FROM_IMAGE`, `SERVICE_PORT` и `SERVICE_VERSION` из `project.properties`; переменные `OS_VERSION`, `NGINX_VERSION` и `NJS_VERSION` удалены. `FROM_IMAGE` теперь по умолчанию `nginx-njs:2`.
 - `S3_HTPASSWD_INTERVAL_MINUTES` переименована в `S3_HTPASSWD_UPDATE_INTERVAL_MINUTES`.
 - Внутренний location `auth_request` стал точным (`= /auth_request_location`) и `internal`, включён `proxy_intercept_errors`; добавлена заготовка `@auth_fail` с ответом 403.
 - Заглушка `single` переименована в `single_only`, логин сравнивается без учёта регистра; из location `/single` убраны неиспользуемые заголовки `iv-*`.
