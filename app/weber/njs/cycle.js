@@ -8,7 +8,7 @@ function cycle_status(r) {
 }
 
 function cycle(r) {
-    const code = status(r);
+    const code = cycle_status(r);
     r.status = code;
     r.headersOut['Content-Type'] = 'text/html';
     if (code === 401) {

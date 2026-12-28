@@ -2,7 +2,29 @@
 
 Все значимые изменения проекта. Формат в духе Keep a Changelog, версии следуют `WEBER_VERSION` в `project.properties`.
 
-## [1.2.0] — текущая рабочая копия
+## [1.3.0] — текущая рабочая копия
+
+### Добавлено
+
+- Новая фича `login`: HTML-форма входа, оркестрация Author `/basic` → SeMa `/create` через njs `login.js`, выход через SeMa `/forget` (`LOGIN_PATH`, `LOGOUT_PATH`, `LOGIN_AUTHOR_URL`, `LOGIN_AUTHOR_PATH`, `LOGIN_FIELD`, `PASSWORD_FIELD`, `SEMA_CREATE_URL`, `SEMA_FORGET_URL`).
+- njs-модуль `app/weber/njs/sema.js`: `api_key` возвращает `SEMA_API_KEY` из переменной окружения процесса nginx без попадания ключа в `/tmp/nginx/nginx.conf`.
+- Проброс subject в upstream фичи `proxy` заголовком `PROXY_USER_HEADER` (`X-Remote-User` по умолчанию) из `$auth_user`.
+- Переменные `SEMA_VERIFY_URL`, `SEMA_CREATE_URL`, `SEMA_FORGET_URL`, `SEMA_API_KEY`, `SEMA_API_KEY_NAME`, `SEMA_COOKIE_NAME`, `SEMA_USER_HEADER`, `AUTH_REQUEST_HEADER_AUTH`, `PROXY_USER_HEADER`.
+- Заглушки `tools/authstub/` и `tools/semastub/` и сценарии `test_auth_request_verify.sh`, `test_auth_request_renew.sh`, `test_auth_request_user.sh`, `test_login_flow.sh`, `test_logout.sh`, `test_sema_api_key_not_in_config.sh`, `test_cycle.sh`.
+
+### Изменено
+
+- Фича `auth_request` переработана под прямую интеграцию с SeMa: подзапрос `/sema_verify` пересылает `Cookie` и `${SEMA_API_KEY_NAME}`, `auth_request_set` захватывает `Set-Cookie` (`relay`) и `${SEMA_USER_HEADER}` в `$auth_user`; заголовки `X-Original-*` удалены, `AUTH_REQUEST_URL` заменён на `SEMA_VERIFY_URL`.
+- `AUTH_REQUEST_ERROR_MODE` по умолчанию `redirect` (`@redirect_login` с `302` на `LOGIN_PATH?return=$request_uri`); сохранены режимы `basic`, `mask`, `skip` для кодов `400 403 404 500 502 503 504`.
+- Исправлен вызов несуществующей функции `status(r)` → `cycle_status(r)` в `njs/cycle.js`.
+- `project.properties`: `WEBER_VERSION="1.3.0"`.
+- `README.md` приведён к новой конфигурации SeMa/Author; удалены примеры с версией `1.1.1`.
+
+### Удалено
+
+- Из фичи `auth_request` удалены `AUTH_REQUEST_URL`, `AUTH_REQUEST_HEADER_URI`, `AUTH_REQUEST_HEADER_METHOD`, `AUTH_REQUEST_HEADER_SESSION` (контракт v1.2.0 несовместим и не эксплуатировался).
+
+## [1.2.0]
 
 ### Добавлено
 
