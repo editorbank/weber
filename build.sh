@@ -1,10 +1,15 @@
-set -xueo pipefail
-cd "$(dirname $0)"; source "project.properties"
+set -ueo pipefail
+cd "$(dirname $0)"; source project.properties
 
+build_args=()
+while IFS= read -r v; do
+  build_args+=(--build-arg "$v=${!v}")
+done < <(grep -oE '^[A-Z_0-9]+' project.properties)
+
+set -x
 $docker build . \
-  -t $BUILD_IMAGE \
-  --build-arg "FROM_IMAGE=${FROM_IMAGE}" \
-  --build-arg "SERVICE_NAME=${SERVICE_NAME}" \
-  --build-arg "SERVICE_VERSION=${SERVICE_VERSION}" \
-  --build-arg "SERVICE_PORT=${SERVICE_PORT}" \
-  "$@" 2>&1 | tee build.log #-$(date +%y%m%d-%H%M%S).log
+  -t "$BUILD_IMAGE" \
+  "${build_args[@]}" \
+  "$@" --progress=plain 2>&1 | tee $0.log #-$(date +%y%m%d-%H%M%S).log
+
+echo OK
