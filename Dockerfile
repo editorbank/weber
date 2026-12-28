@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 
 ARG FROM_IMAGE=nginx-njs:2
 ARG SERVICE_PORT=8080
