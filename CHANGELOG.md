@@ -2,7 +2,12 @@
 
 Все значимые изменения проекта. Формат в духе Keep a Changelog, версии следуют `SERVICE_VERSION` в `project.properties`.
 
-## [1.3.0] — текущая рабочая копия
+## [1.3.3] — текущая рабочая копия
+
+- CONTENT_SECURITY_POLICY
+- windows(mingw)/linux, podman/docker - инденпатентно
+
+## [1.3.0]
 
 ### Добавлено
 
